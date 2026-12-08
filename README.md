@@ -1,39 +1,34 @@
 # DevOps Tasks API (`devops-api`)
 
-API REST desenvolvida em Python com **FastAPI** para gerenciamento de tarefas, criada como projeto prático da disciplina **Integração DevOps** com foco em automação (CI/CD), testes automatizados, conteinerização com Docker, boas práticas de DevSecOps e observabilidade.
+API REST desenvolvida em Python com **FastAPI** para gerenciamento de tarefas, integrada a um fluxo completo de versionamento com Git/GitHub, automação de testes, auditoria de dependências e entrega contínua via **GitHub Actions** e **GitHub Container Registry (GHCR)**.
 
-## Integrantes da Dupla
-* **Integrante 1:** `[Luiz Eduardo dos Santos Soares]` — `[22511331 / luiz.soares@sempreceub.com]`
+---
 
+## 1. Identificação do Projeto
+* **Repositório:** `https://github.com/luizsoares-pixel/Devops-api`
+* **Imagem Docker (GHCR):** `ghcr.io/luizsoares-pixel/devops-api:latest` e `ghcr.io/luizsoares-pixel/devops-api:<commit-sha>`
+* **Autor / Apresentação:** `[Luiz Eduardo dos Santos Soares]` — `[22511331 / luiz.soares@sempreceub.com]`
 
-## Visão Geral e Funcionalidades
-A aplicação expõe endpoints REST para acompanhamento de saúde da API e gestão de tarefas em memória:
-* `GET /health`: verifica se a aplicação está ativa (`UP`), retornando nome e versão do serviço.
-* `GET /tasks`: lista todas as tarefas cadastradas.
-* `POST /tasks`: cria uma nova tarefa (`title` obrigatório e `priority` com valores `low`, `medium` ou `high`; padrão `medium`).
-* `PATCH /tasks/{task_id}/complete`: marca uma tarefa existente como concluída (`completed: true`).
-* `DELETE /tasks/{task_id}`: remove uma tarefa existente (`204 No Content`).
+---
 
-## Tecnologias e Ferramentas
-* **Linguagem e Framework:** Python (`3.12+` / ambiente local `3.14`), FastAPI, Pydantic, Uvicorn.
-* **Testes Automatizados:** `pytest` e `httpx` (`TestClient`).
-* **Versionamento e CI/CD:** Git, GitHub e GitHub Actions.
-* **Artefato e Ambiente:** Docker, Docker Compose e GitHub Container Registry (`ghcr.io`).
-* **Segurança e Observabilidade:** `pip-audit`, variáveis de ambiente (`.env` / `.env.example`), endpoint `/health` e logs estruturados via `logging`.
+## 2. Arquitetura e Estrutura do Projeto
 
-## Requisitos de Infraestrutura e Configuração
-* **Execução local (sem Docker):** Python 3.12+ (ou compatível) e `pip`.
-* **Execução conteinerizada:** Docker Engine e Docker Compose.
-* **Variáveis de ambiente:** copiadas a partir de `.env.example` (não versionar segredos reais):
-  * `APP_NAME` (padrão: `DevOps Tasks API`)
-  * `APP_VERSION` (padrão: `1.0.0`)
-  * `APP_PORT` (padrão: `8000`)
-  * `LOG_LEVEL` (padrão: `INFO`)
+* `app/main.py`: define as rotas HTTP da aplicação (`/health`, `GET /tasks`, `POST /tasks`, `PATCH /tasks/{task_id}/complete` e `DELETE /tasks/{task_id}`), validação de entrada, tratamento de erros e logs.
+* `app/tasks_service.py`: contém a lógica de negócio de criação, listagem, conclusão e remoção de tarefas.
+* `tests/test_api.py`: suíte com 5 testes automatizados usando `pytest` e `TestClient` (FastAPI/HTTPX), cobrindo saúde da API, criação (`201`), listagem, validação de título vazio (`400`) e exclusão de item inexistente (`404`).
+* `.github/workflows/ci-cd.yml`: pipeline automatizado no GitHub Actions com os jobs `test-and-security` e `build-and-publish-image`.
+* `Dockerfile`: define a imagem da aplicação para execução em contêiner.
+* `docker-compose.yml`: orquestra a execução local/em contêiner da API e o mapeamento de portas/variáveis de ambiente.
+* `.env.exemple`: modelo de variáveis de ambiente sem segredos reais hardcoded.
 
-## Como Executar e Testar a API
+---
 
-### 1. Executando localmente com Python
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+## 3. Como Executar Localmente e com Docker
+
+### Pré-requisitos
+* Python 3.11+ (ambiente testado localmente com Python 3.14 e no CI)
+* Docker Desktop (com Docker Compose)
+
+### Executando os testes automatizados localmente
+```powershell
+pytest -v
