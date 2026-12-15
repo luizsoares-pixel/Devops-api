@@ -1,6 +1,6 @@
-services:
+﻿services:
   api:
-    image: ghcr.io/luizsoares-pixel/devops-api:latest
+    image: ghcr.io/luizsoares-pixel/devops-api:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: Dockerfile
